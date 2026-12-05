@@ -1,3 +1,4 @@
+import { photoLimit, writeLimit } from "../middlewares/rateLimit";
 import { randomUUID } from "node:crypto";
 import { Router, type IRouter } from "express";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
@@ -61,7 +62,7 @@ router.get("/checks", async (req, res) => {
   );
 });
 
-router.post("/checks", async (req, res) => {
+router.post("/checks", writeLimit, async (req, res) => {
   const parsed = CreateCheckBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid check details." });
@@ -101,7 +102,7 @@ router.get("/checks/:checkId", async (req, res) => {
   res.json(serializeCheck(loaded.check, loaded.photos));
 });
 
-router.post("/checks/:checkId/photos", async (req, res) => {
+router.post("/checks/:checkId/photos", photoLimit, async (req, res) => {
   const { checkId } = UploadCheckPhotoParams.parse(req.params);
   const parsed = UploadCheckPhotoBody.safeParse(req.body);
   if (!parsed.success) {
