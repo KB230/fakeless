@@ -7,6 +7,10 @@ import router from "./routes";
 import { logger } from "./lib/logger";
 
 const app: Express = express();
+// One reverse proxy (Cloudflare tunnel, Render) sits in front, so req.ip is the
+// real client for rate limiting. Set TRUST_PROXY=0 when exposed directly.
+app.set("trust proxy", Number(process.env.TRUST_PROXY ?? 1));
+app.disable("x-powered-by");
 
 app.use(
   pinoHttp({

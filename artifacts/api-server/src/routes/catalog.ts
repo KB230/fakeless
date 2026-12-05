@@ -1,3 +1,4 @@
+import { writeLimit } from "../middlewares/rateLimit";
 import { randomUUID } from "node:crypto";
 import { Router, type IRouter } from "express";
 import { eq, sql } from "drizzle-orm";
@@ -84,7 +85,7 @@ router.get("/demo-cases", (_req, res) => {
   );
 });
 
-router.post("/demo-cases/:caseId/run", async (req, res) => {
+router.post("/demo-cases/:caseId/run", writeLimit, async (req, res) => {
   const { caseId } = RunDemoCaseParams.parse(req.params);
   const demo = getDemoCase(caseId);
   if (!demo) {
